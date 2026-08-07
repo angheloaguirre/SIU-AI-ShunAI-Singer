@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bala de Andromeda | Virtual Artist</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    background:#050814;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* estrellas */
+.star{
+    position:fixed;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    animation:float 8s infinite alternate;
+    opacity:.8;
+}
+
+@keyframes float{
+    from{transform:translateY(0);}
+    to{transform:translateY(-40px);}
+}
+
+header{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:30px;
+    background:
+    radial-gradient(circle at top,#235c4d 0%,transparent 35%),
+    linear-gradient(#050814,#10152b);
+}
+
+.logo{
+    font-size:70px;
+    letter-spacing:8px;
+    color:#74e8b1;
+    text-shadow:0 0 25px #74e8b1;
+}
+
+.subtitle{
+    font-size:25px;
+    margin-top:20px;
+    max-width:600px;
+    color:#ddd;
+}
+
+button{
+    margin-top:30px;
+    padding:14px 30px;
+    border-radius:30px;
+    border:none;
+    cursor:pointer;
+    background:#74e8b1;
+    color:#06120e;
+    font-weight:bold;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 20px #74e8b1;
+}
+
+section{
+    padding:70px 10%;
+}
+
+.artist-hero{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:60px;
+    flex-wrap:wrap;
+}
+
+.bala-main{
+    width:360px;
+    height:360px;
+    object-fit:cover;
+    border-radius:50%;
+    border:3px solid #74e8b1;
+    box-shadow:0 0 45px #74e8b1;
+    animation:pulse 4s infinite alternate;
+}
+
+.hero-text{
+    text-align:center;
+}
+
+@keyframes pulse{
+    from{
+        transform:scale(1);
+        box-shadow:0 0 30px #74e8b1;
+    }
+    to{
+        transform:scale(1.05);
+        box-shadow:0 0 70px #74e8b1;
+    }
+}
+
+.andromeda-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:40px;
+    flex-wrap:wrap;
+    text-align:center;
+}
+
+.andromeda-box img{
+    width:350px;
+    border-radius:25px;
+    border:1px solid #74e8b1;
+    box-shadow:0 0 35px rgba(116,232,177,.5);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:40px;
+    color:#74e8b1;
+    font-size:35px;
+}
+
+.profile{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:20px;
+    padding:30px;
+    max-width:800px;
+    margin:auto;
+    line-height:1.8;
+}
+
+.songs{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:rgba(255,255,255,.08);
+    border-radius:20px;
+    padding:25px;
+    border:1px solid rgba(116,232,177,.3);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 0 25px rgba(116,232,177,.4);
+}
+
+.cover{
+    height:180px;
+    border-radius:15px;
+    background:
+    radial-gradient(circle,#74e8b1,#151a32);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:45px;
+    margin-bottom:20px;
+    overflow:hidden;
+    border:1px solid rgba(116,232,177,.45);
+}
+
+.cover img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform .4s ease;
+}
+
+.card:hover .cover img{
+    transform:scale(1.06);
+}
+
+audio{
+    width:100%;
+    margin-top:15px;
+}
+
+.song-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:15px;
+}
+
+.song-actions button,
+.song-actions a{
+    margin:0;
+    width:100%;
+    padding:11px 14px;
+    border-radius:22px;
+    border:1px solid #74e8b1;
+    cursor:pointer;
+    background:transparent;
+    color:#74e8b1;
+    font-weight:bold;
+    text-align:center;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.song-actions button{
+    grid-column:1 / -1;
+}
+
+.song-actions button:hover,
+.song-actions a:hover{
+    background:#74e8b1;
+    color:#06120e;
+    box-shadow:0 0 20px rgba(116,232,177,.7);
+}
+
+.lyrics-modal{
+    position:fixed;
+    inset:0;
+    z-index:20;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    background:rgba(2,4,12,.75);
+    backdrop-filter:blur(7px);
+}
+
+.lyrics-modal.is-open{
+    display:flex;
+    animation:modalAppear .35s ease-out;
+}
+
+.modal-content{
+    position:relative;
+    width:min(680px,100%);
+    max-height:80vh;
+    overflow:auto;
+    padding:35px;
+    border:1px solid #74e8b1;
+    border-radius:20px;
+    background:rgba(5,8,20,.94);
+    box-shadow:0 0 35px rgba(116,232,177,.45);
+}
+
+.modal-content h3{
+    color:#74e8b1;
+    margin-bottom:20px;
+    padding-right:35px;
+}
+
+.modal-content pre{
+    color:#e5e5e5;
+    font:14px/1.7 'Segoe UI', sans-serif;
+    white-space:pre-wrap;
+}
+
+.modal-close{
+    position:absolute;
+    top:12px;
+    right:16px;
+    margin:0;
+    padding:4px 10px;
+    background:transparent;
+    color:#74e8b1;
+    font-size:26px;
+    line-height:1;
+}
+
+@keyframes modalAppear{
+    from{opacity:0; transform:scale(.96);}
+    to{opacity:1; transform:scale(1);}
+}
+
+.social{
+    text-align:center;
+    background:#080c1c;
+    padding:40px;
+    border-radius:20px;
+}
+
+footer{
+    text-align:center;
+    padding:30px;
+    color:#aaa;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<script>
+for(let i=0;i<80;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    s.style.animationDelay=Math.random()*5+"s";
+    document.body.appendChild(s);
+}
+</script>
+
+
+<header>
+
+<div class="artist-hero">
+
+<img class="bala-main" src="assets/bala-profile.jpg" alt="Bala de Andromeda">
+
+<div class="hero-text">
+
+<div class="logo">
+BALA<br>ANDROMEDA
+</div>
+
+<p class="subtitle">
+Virtual pop artist created with artificial intelligence.
+<br>
+Songs for people who feel too much.
+</p>
+
+<button onclick="document.getElementById('music').scrollIntoView()">
+Explorar música
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+
+<section>
+
+<h2>Perfil del artista</h2>
+
+<div class="profile">
+
+<strong>Nombre:</strong> Bala de Andromeda<br>
+<strong>Origen:</strong> Constelación de Andrómeda<br>
+<strong>Género:</strong> Dream Pop / Synth Pop / R&B<br>
+<strong>Personalidad:</strong> Sensible, empático, soñador y protector.<br><br>
+
+Bala de Andromeda transforma emociones humanas en canciones.
+Su universo musical combina sonidos electrónicos, historias
+románticas y una estética inspirada en el cosmos.
+
+</div>
+
+</section>
+
+
+<section id="music">
+
+<h2>Discografía</h2>
+
+<div class="songs" id="songs-list">
+
+
+<div class="card">
+
+<div class="cover">🌌</div>
+
+<h3>Last Christmass</h3>
+
+<p>
+Una canción sobre recuerdos, amor y aprender a dejar ir.
+</p>
+
+<audio controls>
+<source src="songs/Last Christmasss.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="showLyrics(1)">
+Ver letra
+</button>
+
+<div class="lyrics" id="lyrics1">
+One last dance beneath the city lights,
+I keep moving while you leave my mind.
+
+Mira, Mira,
+fading with the night.
+</div>
+
+</div>
+
+
+
+<div class="card">
+
+<div class="cover">✨</div>
+
+<h3>One Less Problem</h3>
+
+<p>
+Una historia sobre distancia y promesas bajo las estrellas.
+</p>
+
+<audio controls>
+<source src="songs/One Less Problem.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="showLyrics(2)">
+Ver letra
+</button>
+
+<div class="lyrics" id="lyrics2">
+Your light remains across the sky,
+even when you're far away.
+</div>
+
+</div>
+
+
+
+
+<div class="card">
+
+<div class="cover">💚</div>
+
+<h3>Trash-Can Waltz</h3>
+
+<p>
+Una canción sobre encontrar esperanza después de una despedida.
+</p>
+
+<audio controls>
+<source src="songs/Trash-Can Waltz.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="showLyrics(3)">
+Ver letra
+</button>
+
+<div class="lyrics" id="lyrics3">
+Every star remembers a story.
+Every heart has a constellation.
+</div>
+
+</div>
+
+
+</div>
+
+</section>
+
+
+
+<div class="lyrics-modal" id="lyrics-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lyrics-title">
+<div class="modal-content">
+<button class="modal-close" id="modal-close" type="button" aria-label="Cerrar letra">&times;</button>
+<h3 id="lyrics-title">Letra</h3>
+<pre id="lyrics-content"></pre>
+</div>
+</div>
+
+<section>
+
+<h2>Universo Bala</h2>
+
+<div class="profile andromeda-box">
+
+<img src="assets/andromeda-inspiration.png" alt="Inspiración Andrómeda">
+
+<div>
+<h3>La inspiración de Andrómeda</h3>
+
+<p>
+El universo visual de Bala nace de la idea de una energía sensible,
+protectora y emocional. Las estrellas representan recuerdos,
+las constelaciones representan vínculos y la luz representa esperanza.
+</p>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="social">
+
+<p>
+✦ Cada canción es una estrella.<br>
+✦ Cada recuerdo es una constelación.<br>
+✦ Cada emoción tiene una melodía.
+</p>
+
+<br>
+
+<p>
+Instagram:
+<strong>@baladeandromeda</strong>
+</p>
+
+</div>
+
+</section>
+
+
+<footer>
+
+© 2026 Bala de Andromeda | Virtual AI Artist
+
+</footer>
+
+
+<script>
+
+const songs = [
+    {
+        title: "Last Christmass",
+        description: "Un viaje navideño entre recuerdos, melancolía y una nueva esperanza.",
+        audio: "songs/Last Christmasss.mp3",
+        cover: "songs/Last Christmasss.jpeg",
+        lyrics: "songs/Last Christmasss.txt"
+    },
+    {
+        title: "One Less Problem",
+        description: "Un tema pop para soltar lo que pesa y volver a bailar.",
+        audio: "songs/One Less Problem.mp3",
+        cover: "songs/One Less Problem.jpeg",
+        lyrics: "songs/One Less Problem.txt"
+    },
+    {
+        title: "Trash-Can Waltz",
+        description: "Una historia nocturna de trabajo, risas y recuerdos que permanecen.",
+        audio: "songs/Trash-Can Waltz.mp3",
+        cover: "songs/Trash-Can Waltz.jpeg",
+        lyrics: "songs/Trash-Can Waltz.txt"
+    }
+];
+
+const songsList = document.getElementById("songs-list");
+const lyricsModal = document.getElementById("lyrics-modal");
+const lyricsTitle = document.getElementById("lyrics-title");
+const lyricsContent = document.getElementById("lyrics-content");
+const modalClose = document.getElementById("modal-close");
+
+function createDownloadLink(label, filePath){
+    const link = document.createElement("a");
+    link.href = encodeURI(filePath);
+    link.download = filePath.split("/").pop();
+    link.textContent = label;
+    return link;
+}
+
+function createSongCard(song){
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const cover = document.createElement("div");
+    cover.className = "cover";
+    const coverImage = document.createElement("img");
+    coverImage.src = encodeURI(song.cover);
+    coverImage.alt = "Portada de " + song.title;
+    cover.appendChild(coverImage);
+
+    const title = document.createElement("h3");
+    title.textContent = song.title;
+
+    const description = document.createElement("p");
+    description.textContent = song.description;
+
+    const player = document.createElement("audio");
+    player.controls = true;
+    player.preload = "none";
+    player.src = encodeURI(song.audio);
+    player.setAttribute("aria-label", "Reproducir " + song.title);
+
+    const actions = document.createElement("div");
+    actions.className = "song-actions";
+    const lyricsButton = document.createElement("button");
+    lyricsButton.type = "button";
+    lyricsButton.textContent = "Ver letra";
+    lyricsButton.addEventListener("click", () => openLyrics(song));
+
+    actions.append(
+        lyricsButton,
+        createDownloadLink("Descargar canción", song.audio),
+        createDownloadLink("Descargar letra", song.lyrics)
+    );
+    card.append(cover, title, description, player, actions);
+    return card;
+}
+
+async function openLyrics(song){
+    lyricsTitle.textContent = song.title;
+    lyricsContent.textContent = "Cargando letra...";
+    lyricsModal.classList.add("is-open");
+    lyricsModal.setAttribute("aria-hidden", "false");
+
+    try{
+        const response = await fetch(encodeURI(song.lyrics));
+        if(!response.ok) throw new Error("No fue posible cargar la letra.");
+        lyricsContent.textContent = await response.text();
+    }catch(error){
+        lyricsContent.textContent = "No fue posible cargar la letra. Inténtalo de nuevo más tarde.";
+        console.error(error);
+    }
+}
+
+function closeLyrics(){
+    lyricsModal.classList.remove("is-open");
+    lyricsModal.setAttribute("aria-hidden", "true");
+}
+
+songsList.replaceChildren(...songs.map(createSongCard));
+modalClose.addEventListener("click", closeLyrics);
+lyricsModal.addEventListener("click", event => {
+    if(event.target === lyricsModal) closeLyrics();
+});
+document.addEventListener("keydown", event => {
+    if(event.key === "Escape") closeLyrics();
+});
+
+</script>
+
+
+</body>
+</html>
